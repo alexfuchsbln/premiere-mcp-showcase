@@ -36,6 +36,25 @@ for (const page of ["handbook.html", "report.html"]) {
   });
 }
 
+test("watch.html: bilingual, one video with picture per language, nothing from foreign servers", () => {
+  const html = read("docs", "watch.html");
+  const json = html.match(/<script type="application\/json" id="i18n-de">([\s\S]*?)<\/script>/);
+  const de = JSON.parse(json[1]), en = html.replace(json[0], "");
+  const keys = [...new Set(matches(en, /data-i18n(?:-aria)?="([^"]+)"/g))].sort();
+  assert.deepEqual(Object.keys(de).sort(), keys);
+  for (const [lang, text] of [["en", en], ["de", de.player]])
+    assert.deepEqual(matches(text, /(?:poster|src)="(video\/[^"]+)"/g), [`video/premiere-mcp-${lang}.jpg`, `video/premiere-mcp-${lang}.mp4`]);
+  for (const lang of ["en", "de"]) for (const ext of ["jpg", "mp4"]) assert.ok(fs.existsSync(path.join(repo, "docs", "video", `premiere-mcp-${lang}.${ext}`)));
+  assert.doesNotMatch(html, /<(link|script|img|video)\b[^>]*\b(href|src|poster)="(https?:)?\/\//i);
+});
+
+test("README and pages find each other: every linked page exists, every page starts with the way back to GitHub", () => {
+  const linked = new Set(matches(read("README.md"), /github\.io\/premiere-mcp-showcase\/([\w./-]+\.html)/g));
+  assert.deepEqual([...linked].sort(), ["handbook.html", "report.html", "watch.html"]);
+  for (const page of linked)
+    assert.match(read("docs", page), /<nav [^>]*>\s*<a href="https:\/\/github\.com\/alexfuchsbln\/premiere-mcp-showcase" data-i18n="nav\.back">/, page);
+});
+
 test("one version number: server, lock file, panel (also in name and title) and both pages (DE and EN)", () => {
   const v = JSON.parse(read("server", "package.json")).version;
   const lock = JSON.parse(read("server", "package-lock.json"));
