@@ -7,9 +7,9 @@ nothing is ever deleted.
 > © 2026 Alexander Fuchs. All rights reserved. Shared for review only – see [LICENSE](LICENSE).
 > Excerpt from a private repository without its history and working notes; the history can be shown on request.
 
-[![Premiere Pro after a real session: 18 clips sorted by shoot day, the new timeline “Card A”, the Claude Bridge panel with the applied plan](docs/video/premiere-mcp-en.jpg)](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-en.mp4)
+[![Premiere Pro after a real session: 18 clips sorted by shoot day, the new timeline “Card A”, the Claude Bridge panel with the applied plan](docs/video/premiere-mcp-en.jpg)](https://alexfuchsbln.github.io/premiere-mcp-showcase/watch.html?lang=en)
 
-**Video of a real session, 42 seconds:** [English](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-en.mp4) · [Deutsch](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-de.mp4)<br>
+**Video of a real session, 42 seconds:** [English](https://alexfuchsbln.github.io/premiere-mcp-showcase/watch.html?lang=en) · [Deutsch](https://alexfuchsbln.github.io/premiere-mcp-showcase/watch.html?lang=de)<br>
 **To read in the browser, English and German:** [Handbook](https://alexfuchsbln.github.io/premiere-mcp-showcase/handbook.html) · [Report with all measurements](https://alexfuchsbln.github.io/premiere-mcp-showcase/report.html)
 
 <sub>Footage: “Tears of Steel”, (CC) Blender Foundation | mango.blender.org, CC BY 3.0</sub>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">premiere-mcp video</title>
+<link rel="stylesheet" href="page.css">
+<style>
+  /* The whole picture fits on the screen together with the way back */
+  video { display: block; width: 100%; max-height: 68vh; margin: 24px 0 16px; background: #000; border-radius: 6px; }
+</style>
+</head>
+<body>
+<!-- Player for the video. The README on GitHub links here, not to the .mp4: a bare video file has no way back. -->
+<div class="page">
+
+<header id="top">
+  <div class="topbar">
+    <h1>premiere-mcp</h1>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+  </div>
+  <p class="version" data-i18n="version">Video of a real session · 42 seconds · no sound</p>
+  <nav aria-label="Pages" data-i18n-aria="nav">
+    <a href="https://github.com/alexfuchsbln/premiere-mcp-showcase" data-i18n="nav.back">← Back to GitHub</a><a href="handbook.html" data-i18n="nav.handbook">Handbook</a><a href="report.html" data-i18n="nav.report">Report</a>
+  </nav>
+</header>
+
+<main>
+  <div data-i18n="player"><video controls playsinline preload="metadata" poster="video/premiere-mcp-en.jpg" src="video/premiere-mcp-en.mp4" aria-label="Claude sorts clips by shoot day, builds a rough cut and says that it cannot delete anything"></video></div>
+  <p class="small" data-i18n="credit">Footage: “Tears of Steel”, (CC) Blender Foundation | mango.blender.org, Creative Commons Attribution 3.0</p>
+</main>
+
+<footer>© 2026 Alexander Fuchs · Alle Rechte vorbehalten / All rights reserved</footer>
+</div>
+
+<script type="application/json" id="i18n-de">
+{
+"title": "premiere-mcp Video",
+"lang": "Sprache",
+"nav": "Seiten",
+"version": "Video einer echten Sitzung · 42 Sekunden · ohne Ton",
+"nav.back": "← Zurück zu GitHub",
+"nav.handbook": "Handbuch",
+"nav.report": "Bericht",
+"player": "<video controls playsinline preload=\"metadata\" poster=\"video/premiere-mcp-de.jpg\" src=\"video/premiere-mcp-de.mp4\" aria-label=\"Claude sortiert Clips nach Drehtag, legt einen Rohschnitt an und sagt, dass es nichts löschen kann\"></video>",
+"credit": "Filmmaterial: „Tears of Steel“, (CC) Blender Foundation | mango.blender.org, Creative Commons Attribution 3.0"
+}
+</script>
+<script src="page.js"></script>
+</body>
+</html>
