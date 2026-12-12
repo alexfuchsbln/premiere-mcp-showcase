@@ -6,9 +6,13 @@ nothing is ever deleted.
 
 > © 2026 Alexander Fuchs. All rights reserved. Shared for review only – see [LICENSE](LICENSE).
 > Excerpt from a private repository without its history and working notes; the history can be shown on request.
-> Handbook and report are bilingual, English and German (`docs/handbook.html`, `docs/report.html`).
 
-Video of a real session, 42 seconds: [English](docs/video/premiere-mcp-en.mp4) · [Deutsch](docs/video/premiere-mcp-de.mp4)
+[![Premiere Pro after a real session: 18 clips sorted by shoot day, the new timeline “Card A”, the Claude Bridge panel with the applied plan](docs/video/premiere-mcp-en.jpg)](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-en.mp4)
+
+**Video of a real session, 42 seconds:** [English](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-en.mp4) · [Deutsch](https://alexfuchsbln.github.io/premiere-mcp-showcase/video/premiere-mcp-de.mp4)<br>
+**To read in the browser, English and German:** [Handbook](https://alexfuchsbln.github.io/premiere-mcp-showcase/handbook.html) · [Report with all measurements](https://alexfuchsbln.github.io/premiere-mcp-showcase/report.html)
+
+<sub>Footage: “Tears of Steel”, (CC) Blender Foundation | mango.blender.org, CC BY 3.0</sub>
 
 ## Results
 
@@ -25,7 +29,8 @@ README in line with it).
 
 Every task is a plain-language request in German; with the same requests in English Claude passed 100/100 runs (5 per task).
 Afterwards the runner checks the **project itself** (what is where, what changed,
-did the assistant take a detour), not just the answer. Details per task, costs and findings: `docs/report.html`.
+did the assistant take a detour), not just the answer. Details per task, costs and findings:
+[report](https://alexfuchsbln.github.io/premiere-mcp-showcase/report.html).
 
 ## How it works
 
@@ -72,7 +77,7 @@ node session.mjs                       # work with Claude, Premiere tools only
 ```
 
 Load `plugin/manifest.json` in the UXP Developer Tool, then open *Window › UXP Plugins › Claude Bridge* in Premiere.
-Full setup, all tools and rules: `docs/handbook.html`.
+Full setup, all tools and rules: [handbook](https://alexfuchsbln.github.io/premiere-mcp-showcase/handbook.html).
 
 ---
 
