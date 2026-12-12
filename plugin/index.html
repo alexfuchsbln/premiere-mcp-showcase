@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; font-size: 12px; color: #ddd; padding: 8px; }
+    #state { font-weight: bold; margin-bottom: 6px; }
+    #auth { margin-bottom: 6px; }
+    #token { width: 100%; margin-bottom: 4px; }
+    #plan { border: 1px solid #666; padding: 6px; margin-bottom: 6px; }
+    #planHead { font-weight: bold; margin-bottom: 4px; }
+    /* padding-right: UXP draws the scroll bar over the text – what is approved must be readable to the end of the line */
+    #planBody { white-space: pre-wrap; font-size: 11px; max-height: 280px; overflow: auto; margin-bottom: 6px; padding-right: 18px; }
+    #planButtons { display: flex; justify-content: space-between; }
+    #planApply { background: #1473e6; color: #fff; font-weight: bold; }
+    #log { white-space: pre-wrap; font-size: 11px; color: #aaa; max-height: 300px; overflow: auto; padding-right: 18px; }
+  </style>
+</head>
+<body>
+  <div id="state">Claude Bridge</div>
+  <div id="auth" style="display:none">
+    <input id="token" type="password">
+    <button id="saveToken"></button>
+  </div>
+  <div id="plan" style="display:none">
+    <div id="planHead"></div>
+    <div id="planBody"></div>
+    <div id="planButtons">
+      <button id="planDiscard"></button>
+      <button id="planApply"></button>
+    </div>
+  </div>
+  <div id="log"></div>
+  <script src="auth.js"></script>
+  <script src="allowed.js"></script>
+  <script src="errors.js"></script>
+  <script src="lang.js"></script>
+  <script src="plan.js"></script>
+  <script src="timeline.js"></script>
+  <script src="project.js"></script>
+  <script src="clips.js"></script>
+  <script src="plan-panel.js"></script>
+  <script src="commands.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

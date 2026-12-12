@@ -1,0 +1,21 @@
+# Node
+node_modules/
+# Logs / System
+*.log
+.DS_Store
+# Premiere (cache, auto-saves, previews)
+Adobe Premiere Pro Auto-Save/
+Adobe Premiere Pro Audio Previews/
+Adobe Premiere Pro Video Previews/
+*.prin
+*.pek
+*.cfa
+# Eval test media, project copies and raw data (generated); offline_weg/ = media moved away by hand for the offline clips
+evals/fixture/media/
+evals/fixture/offline_weg/
+evals/work/
+evals/template/
+evals/runs/
+.tmp-*/
+.claude/settings.local.json
+.playwright-mcp/

@@ -1,0 +1,523 @@
+{
+ "version": "2.0.0",
+ "tools": {
+  "premiere_add_clip_markers": {
+   "type": "object",
+   "properties": {
+    "markers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string",
+        "description": "e.g. take ID; one line, at most 100 characters"
+       },
+       "comment": {
+        "description": "comment, at most 2000 characters",
+        "type": "string"
+       },
+       "at": {
+        "description": "start in seconds",
+        "type": "number"
+       },
+       "atFrame": {
+        "description": "start in frames (instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "duration": {
+        "description": "duration in seconds",
+        "type": "number"
+       },
+       "durationFrames": {
+        "description": "duration in frames (instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "color": {
+        "description": "color 0–7 (Premiere marker colors, 0 = default)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    }
+   },
+   "required": [
+    "markers"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_clip_info": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "recursive": {
+     "default": false,
+     "type": "boolean"
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "limit": {
+     "default": 50,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_create_bin": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_create_project": {
+   "type": "object",
+   "properties": {
+    "client": {
+     "type": "string",
+     "description": "name of the client (as allowed at the terminal)"
+    },
+    "name": {
+     "type": "string",
+     "description": "project name without .prproj"
+    }
+   },
+   "required": [
+    "client",
+    "name"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_create_rough_cut": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "target": {
+     "default": "",
+     "description": "bin for the new timeline (created if needed)",
+     "type": "string"
+    },
+    "segments": {
+     "maxItems": 500,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "in": {
+        "description": "start in the clip in seconds",
+        "type": "number"
+       },
+       "out": {
+        "description": "end in the clip in seconds",
+        "type": "number"
+       },
+       "inFrame": {
+        "description": "start in the clip in frames of the clip (its fps from premiere_clip_info, instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "outFrame": {
+        "description": "end in the clip in frames of the clip (its fps from premiere_clip_info, instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "track": {
+        "description": "track, default 1",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "at": {
+        "description": "position in the timeline in seconds",
+        "type": "number"
+       },
+       "atFrame": {
+        "description": "position in the timeline in frames (instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "id"
+      ]
+     }
+    },
+    "markers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "e.g. take ID; one line, at most 100 characters"
+       },
+       "comment": {
+        "description": "comment, at most 2000 characters",
+        "type": "string"
+       },
+       "at": {
+        "description": "start in seconds",
+        "type": "number"
+       },
+       "atFrame": {
+        "description": "start in frames (instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "duration": {
+        "description": "duration in seconds",
+        "type": "number"
+       },
+       "durationFrames": {
+        "description": "duration in frames (instead of seconds)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "color": {
+        "description": "color 0–7 (Premiere marker colors, 0 = default)",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "name"
+      ]
+     }
+    },
+    "format": {
+     "type": "object",
+     "properties": {
+      "width": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "height": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      "fps": {
+       "description": "only from Premiere 26.2",
+       "type": "number"
+      }
+     }
+    }
+   },
+   "required": [
+    "name",
+    "segments"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_create_sequence_from_bin": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "bin": {
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "target": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    }
+   },
+   "required": [
+    "name",
+    "bin"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_export_sequence": {
+   "type": "object",
+   "properties": {
+    "sequence": {
+     "type": "string",
+     "description": "name of the timeline"
+    }
+   },
+   "required": [
+    "sequence"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_export_xml": {
+   "type": "object",
+   "properties": {
+    "sequence": {
+     "type": "string",
+     "description": "name of the timeline"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "fcpxml",
+      "otio"
+     ]
+    }
+   },
+   "required": [
+    "sequence",
+    "type"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_import_files": {
+   "type": "object",
+   "properties": {
+    "paths": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "bin": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    }
+   },
+   "required": [
+    "paths"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_list": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "media": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_markers": {
+   "type": "object",
+   "properties": {
+    "sequence": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "recursive": {
+     "default": false,
+     "type": "boolean"
+    },
+    "offset": {
+     "default": 0,
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "limit": {
+     "default": 50,
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_open_project": {
+   "type": "object",
+   "properties": {
+    "client": {
+     "type": "string",
+     "description": "name of the client (as allowed at the terminal)"
+    },
+    "name": {
+     "type": "string",
+     "description": "project name without .prproj"
+    }
+   },
+   "required": [
+    "client",
+    "name"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_package": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_plan_sort": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "recursive": {
+     "default": false,
+     "type": "boolean"
+    },
+    "by": {
+     "type": "string",
+     "enum": [
+      "shoot_day",
+      "media_type",
+      "disk_folder"
+     ]
+    },
+    "groups": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string"
+     },
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "name": {
+     "description": "name of the new bin (default \"Sorted by …\" or \"Sortiert nach …\"); must not exist yet",
+     "type": "string"
+    },
+    "parent": {
+     "default": "",
+     "description": "where the new bin is created",
+     "type": "string"
+    },
+    "language": {
+     "default": "en",
+     "description": "language of the names the plan creates in the project (default bin name, \"no date\"/\"ohne Datum\", \"Audio\"/\"Ton\", …) – the language of the user's request",
+     "type": "string",
+     "enum": [
+      "en",
+      "de"
+     ]
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_plan_status": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_save": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_sequence_items": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_sequences": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_status": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "premiere_tree": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "default": "",
+     "type": "string",
+     "description": "bin path in the project, e.g. \"Day 1/Camera A\" (\"\" = top level)"
+    },
+    "depth": {
+     "default": 2,
+     "type": "number"
+    }
+   },
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ "errors": [
+  "INVALID_ARGUMENT",
+  "NOT_FOUND",
+  "ALREADY_EXISTS",
+  "CONFLICT",
+  "DENIED",
+  "NOT_READY",
+  "TIMEOUT",
+  "PARTIAL",
+  "UNSUPPORTED",
+  "PREMIERE_ERROR",
+  "BRIDGE_ERROR"
+ ]
+}

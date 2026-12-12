@@ -1,0 +1,69 @@
+{
+ "taken": "2026-11-22T00:57:54.268Z",
+ "clips": [
+  {
+   "name": "KINO_2398.MOV",
+   "media": "${MEDIA}/m8/KINO_2398.MOV",
+   "offline": false,
+   "kind": "video",
+   "captured": "2025-06-10T10:00:00Z",
+   "mediaStart": 36036,
+   "duration": 5.964,
+   "durationTicks": "1515025512000",
+   "fps": 23.976023976023978,
+   "frames": 143,
+   "width": 1280,
+   "height": 720,
+   "audio": "48000 Hz - Compressed - Mono",
+   "markers": []
+  },
+  {
+   "name": "TV_2997.MP4",
+   "media": "${MEDIA}/m8/TV_2997.MP4",
+   "offline": false,
+   "kind": "video",
+   "captured": "2025-06-10T10:10:00Z",
+   "mediaStart": 36636.6,
+   "duration": 4.972,
+   "durationTicks": "1262874412800",
+   "fps": 29.97002997002997,
+   "frames": 149,
+   "width": 1280,
+   "height": 720,
+   "audio": "48000 Hz - Compressed - Mono",
+   "markers": []
+  },
+  {
+   "name": "HOCH_0001.MP4",
+   "media": "${MEDIA}/m8/HOCH_0001.MP4",
+   "offline": false,
+   "kind": "video",
+   "captured": "2025-06-10T10:20:00Z",
+   "mediaStart": 37200,
+   "duration": 4,
+   "durationTicks": "1016064000000",
+   "fps": 25,
+   "frames": 100,
+   "width": 1080,
+   "height": 1920,
+   "audio": "48000 Hz - Compressed - Mono",
+   "markers": []
+  },
+  {
+   "name": "MUSIK_01.WAV",
+   "media": "${MEDIA}/m8/MUSIK_01.WAV",
+   "offline": false,
+   "kind": "audio",
+   "captured": "2025-06-10T10:30:00",
+   "mediaStart": 37800,
+   "duration": 20,
+   "durationTicks": "5080320000000",
+   "fps": null,
+   "frames": null,
+   "width": null,
+   "height": null,
+   "audio": "48000 Hz - 24-bit - Mono",
+   "markers": []
+  }
+ ]
+}

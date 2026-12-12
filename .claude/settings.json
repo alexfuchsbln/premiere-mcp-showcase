@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Bash(*ppro.mjs allow*)",
+      "Bash(*ppro.mjs revoke*)",
+      "Bash(*ppro.mjs token*)",
+      "Bash(*ppro.mjs client*)",
+      "Bash(*claude-premiere-bridge*)",
+      "Read(~/.config/claude-premiere-bridge/**)",
+      "Edit(~/.config/claude-premiere-bridge/**)",
+      "Bash(*premiere-mcp-codex*)",
+      "Read(~/.config/premiere-mcp-codex/**)",
+      "Edit(~/.config/premiere-mcp-codex/**)",
+      "Edit(/evals/template/**)"
+    ]
+  }
+}

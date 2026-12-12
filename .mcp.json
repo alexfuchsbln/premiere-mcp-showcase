@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "premiere": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/mcp.mjs"]
+    }
+  }
+}

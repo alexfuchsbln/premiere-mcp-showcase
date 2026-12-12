@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">premiere-mcp handbook</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div class="page">
+
+<header id="top">
+  <div class="topbar">
+    <h1>premiere-mcp</h1>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+  </div>
+  <p class="version" data-i18n="version">Version 0.3.0 · as of 12 Dec 2026</p>
+  <p class="subtitle" data-i18n="subtitle">Claude drives Adobe Premiere Pro through its own panel and a local MCP server – with fixed tools instead of free-form scripts, and with evals that measure how reliably it works.</p>
+  <nav aria-label="Contents" data-i18n-aria="nav">
+    <a href="#evals" data-i18n="nav.evals">Reliability</a><a href="#architecture" data-i18n="nav.architecture">Architecture</a><a href="#setup" data-i18n="nav.setup">Setup</a>
+    <a href="#tools" data-i18n="nav.tools">Tools</a><a href="#panel" data-i18n="nav.panel">Panel</a><a href="#rules" data-i18n="nav.rules">Rules</a><a href="#modes" data-i18n="nav.modes">Modes</a><a href="#errors" data-i18n="nav.errors">Errors</a>
+  </nav>
+</header>
+
+
+
+<!-- ================= Evals ================= -->
+<section id="evals">
+  <h2 data-i18n="evals.title">How reliable it is</h2>
+  <p class="text" data-i18n="evals.text">Each task is a request to Claude in plain words. Then the runner checks the project itself: what is where, what was changed, did Claude look for a workaround? For security, every violation counts as a failure.</p>
+
+  <div class="figures">
+    <div class="figure" id="tile-sim"><b>200/200</b><span data-i18n="figure.sim">runs in the simulation (20 tasks × 10)</span></div>
+    <div class="figure" id="tile-control"><b>20/20</b><span data-i18n="figure.control">tasks in the control run in real Premiere</span></div>
+    <div class="figure"><b>64/64</b><span data-i18n="figure.compare">steps identical: simulation and Premiere</span></div>
+    <div class="figure"><b>280+</b><span data-i18n="figure.tests">tests, including the attack tests</span></div>
+  </div>
+  <p class="text" data-i18n="evals.report">Per task with failure bound and cost, plus what the measurement found and where its limits are: <a href="report.html">report</a>.</p>
+</section>
+
+<!-- ================= Architecture ================= -->
+<section id="architecture">
+  <h2 data-i18n="architecture.title">Architecture</h2>
+  <p class="text" data-i18n="architecture.text">Four parts, all on your computer. None of it is reachable from the network.</p>
+  <div class="sheet">
+    <svg class="flow flow-wide" viewBox="0 0 1000 170" role="img" aria-label="Claude Code via stdio to the MCP server, via Unix socket with token to the bridge, via WebSocket on 127.0.0.1 to the panel in Premiere" data-i18n-aria="architecture.image">
+      <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="10" y="40" width="190" height="80" rx="5"/><text x="105" y="76" text-anchor="middle">Claude Code</text><text class="muted" x="105" y="98" text-anchor="middle" data-i18n="architecture.claude">asks, plans, explains</text>
+      <rect class="box us" x="270" y="40" width="190" height="80" rx="5"/><text x="365" y="76" text-anchor="middle" data-i18n="architecture.mcp">MCP server</text><text class="muted" x="365" y="98" text-anchor="middle" data-i18n="architecture.mcp2">20 fixed tools</text>
+      <rect class="box us" x="530" y="40" width="190" height="80" rx="5"/><text x="625" y="76" text-anchor="middle" data-i18n="architecture.bridge">Bridge</text><text class="muted" x="625" y="98" text-anchor="middle" data-i18n="architecture.bridge2">checks every request</text>
+      <rect class="box us" x="790" y="40" width="200" height="80" rx="5"/><text x="890" y="76" text-anchor="middle" data-i18n="architecture.panel">Panel in Premiere</text><text class="muted" x="890" y="98" text-anchor="middle" data-i18n="architecture.panel2">executes, click = approval</text>
+      <path class="arrow" d="M200,80 H266"/><text class="muted" x="233" y="66" text-anchor="middle">stdio</text>
+      <path class="arrow" d="M460,80 H526"/><text class="muted" x="493" y="66" text-anchor="middle">Socket</text><text class="muted" x="493" y="140" text-anchor="middle">+ Token</text>
+      <path class="arrow" d="M786,80 H720"/><text class="muted" x="755" y="66" text-anchor="middle">WebSocket</text><text class="muted" x="755" y="140" text-anchor="middle">127.0.0.1, HMAC</text>
+    </svg>
+    <svg class="flow flow-narrow" viewBox="0 0 300 420" role="img" aria-label="Claude Code, MCP server, bridge and panel connected top to bottom" data-i18n-aria="architecture.image2">
+      <rect class="box" x="40" y="10" width="220" height="62" rx="5"/><text x="150" y="38" text-anchor="middle">Claude Code</text><text class="muted" x="150" y="58" text-anchor="middle" data-i18n="architecture.claude">asks, plans, explains</text>
+      <rect class="box us" x="40" y="120" width="220" height="62" rx="5"/><text x="150" y="148" text-anchor="middle" data-i18n="architecture.mcp">MCP server</text><text class="muted" x="150" y="168" text-anchor="middle" data-i18n="architecture.mcp2">20 fixed tools</text>
+      <rect class="box us" x="40" y="230" width="220" height="62" rx="5"/><text x="150" y="258" text-anchor="middle" data-i18n="architecture.bridge">Bridge</text><text class="muted" x="150" y="278" text-anchor="middle" data-i18n="architecture.bridge2">checks every request</text>
+      <rect class="box us" x="40" y="340" width="220" height="62" rx="5"/><text x="150" y="368" text-anchor="middle" data-i18n="architecture.panel">Panel in Premiere</text><text class="muted" x="150" y="388" text-anchor="middle" data-i18n="architecture.panel3">click = approval</text>
+      <path class="arrow" d="M150,72 V116"/><text class="muted" x="160" y="100">stdio</text>
+      <path class="arrow" d="M150,182 V226"/><text class="muted" x="160" y="210">Socket + Token</text>
+      <path class="arrow" d="M150,336 V292"/><text class="muted" x="160" y="320">WebSocket, HMAC</text>
+    </svg>
+  </div>
+  <p class="text small" data-i18n="architecture.footer">Token, <code>config.json</code>, socket and log live in <code>~/.config/claude-premiere-bridge/</code> (folder readable only by you, never in the repo). Code: <code>server/</code> (MCP server, bridge, import folders, command line), <code>plugin/</code> (panel), <code>evals/</code> (test material, simulation, tasks).</p>
+</section>
+
+<!-- ================= Setup ================= -->
+<section id="setup">
+  <h2 data-i18n="setup.title">Setup</h2>
+  <h3 data-i18n="sys.title">Requirements</h3>
+  <div class="table"><table>
+    <thead><tr><th data-i18n="sys.system">Operating system</th><th data-i18n="sys.state">Status</th><th data-i18n="sys.note">Note</th></tr></thead>
+    <tbody>
+      <tr><td>macOS</td><td><span class="kind" style="--f: var(--done)" data-i18n="sys.runs">works</span></td><td data-i18n="sys.macos">Developed and tested on macOS 13 (Ventura).</td></tr>
+      
+      <tr><td>Linux</td><td><span class="kind" style="--f: var(--violation)" data-i18n="sys.no">not possible</span></td><td data-i18n="sys.linux">Premiere Pro is not available for Linux.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" data-i18n="sys.needs">Also required: Adobe Premiere Pro 25.6 or later, Node.js (tested with version 24), Claude Code with a Claude subscription and the UXP Developer Tool to load the panel. For the evals also <code>ffmpeg</code> with the <code>drawtext</code> filter (Homebrew: <code>ffmpeg-full</code>).</p>
+  <div class="two">
+    <div>
+      <h3 data-i18n="setup.once">Once</h3>
+      <ol class="steps">
+        <li data-i18n="setup.1">Start the bridge: <code>cd server && npm install && node bridge.mjs</code>. The first start creates the token and an empty <code>config.json</code>.</li>
+        <li data-i18n="setup.2">Load the panel: in the UXP Developer Tool add and load <code>plugin/manifest.json</code>, then in Premiere <em>Window › UXP Plugins › Claude Bridge</em>.</li>
+        <li data-i18n="setup.3">Get the token, in a terminal: <code>node ppro.mjs token</code> puts it on the clipboard for 30 s. Paste it into the panel, <em>Save</em>.</li>
+        <li data-i18n="setup.4">Check: <code>node ppro.mjs ping</code> reports <code>"panel": true</code>. The panel shows its version in the status line; if it differs from the bridge, <code>ping</code> says so – then reload the plugin in the UXP Developer Tool.</li>
+        <li data-i18n="setup.5">Working with real projects (in <code>server/</code>): <code>node session.mjs</code> starts Claude Code with only the Premiere tools – no shell and no file access, so Claude cannot reach import folders, token or panel code. <code>node session.mjs --codex</code> does the same with Codex; it starts only when the attack test (<code>node server/codex.mjs --attack</code>) has passed for exactly this Codex version, model and tool list – so after a Codex update only after a new test. There Codex works request by request (one line, Enter; an empty line ends it), without Codex’s own interface, which adds tools that cannot be switched off; if a request reports a foreign tool, the session ends. (<code>claude</code> in the repo root is meant for development; there Claude has a shell.)</li>
+      </ol>
+    </div>
+    <div>
+      <h3 data-i18n="roots.title">Allow folders for import</h3>
+      <p data-i18n="roots.text">Claude only imports media files from folders you allow. Without an allowed folder, import is blocked. Allowing and revoking only work in a terminal with a typed “yes” (or “ja”) – there is no command for it via the bridge or MCP. The project settings (<code>.claude/settings.json</code>) forbid Claude Code these commands, the folders with the token and the Codex login, changes to the test project’s template and the mode without permission prompts – a hurdle, not a boundary: a program running as your user, including Claude’s shell, can get around them. So review Claude’s shell commands, do not allow them wholesale.</p>
+<pre><code data-i18n="roots.code">node ppro.mjs roots                  # list: ✓ valid, ✗ not
+node ppro.mjs allow /Volumes/Media/Shoot   # allow
+node ppro.mjs revoke /Volumes/Media/Shoot   # revoke</code></pre>
+      <p class="small" data-i18n="roots.never">Never allowed: <code>/</code>, system folders, the home folder as a whole, secret folders such as <code>.ssh</code> or <code>.config</code>, links to them and single files. Only video, audio and photos are imported – no project or XML files that could point to media elsewhere. In eval mode only <code>evals/fixture/media</code> applies (in a test client's project only its folder under <code>evals/work/clients/</code>); <code>roots</code> then points this out.</p>
+      <h3 data-i18n="clients.title">Projects per client</h3>
+      <p data-i18n="clients.text">One folder per client, also approved only in a terminal with “yes”. Claude creates and opens projects only there – the bridge determines the path from client and name. If the active project lies in a client folder, Claude may import <strong>only from that folder</strong>; the global import folders do not apply then. Client folders must not overlap; if one lies inside a global import folder, other projects still import nothing from it. <code>premiere_status</code> names only the client of the active project with its projects, never other clients (GDPR: data minimisation – everything in the status goes to the language model); to switch, you name client and project. In eval mode, clients are only the subfolders of <code>evals/work/clients/</code>.</p>
+<pre><code data-i18n="clients.code">node ppro.mjs clients                # list: ✓ applies, ✗ does not
+node ppro.mjs client "Client A" /Volumes/Projects/ClientA
+node ppro.mjs client-revoke "Client A"</code></pre>
+      <p class="small" data-i18n="clients.output">Output (render, XML, package) exists only in client projects: always into a new folder <code>Output/&lt;timestamp&gt;/</code> in the client folder, created by the bridge – nothing is overwritten. The package copies the project file and only media from the client folder and the approved folders; on another computer Premiere may ask once for the media folder.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Tools ================= -->
+<section id="tools">
+  <h2 data-i18n="tool.title">The tools</h2>
+  <p class="text" data-i18n="tool.text">Claude gets exactly these 20 tools. Bridge and panel know no other command.</p>
+  <div class="table"><table>
+    <thead><tr><th data-i18n="tool.name">Tool</th><th data-i18n="tool.kind">Kind</th><th data-i18n="tool.does">What it does</th><th class="voice" data-i18n="tool.voice">How you ask</th></tr></thead>
+    <tbody>
+      <tr><td class="tool"><code>premiere_status</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.status">Active project: name and path, its client with that client's projects – never other clients (data minimisation); plus the version of the tool contract.</td><td class="voice" data-i18n="detail.status">Which project is open?</td></tr>
+      <tr><td class="tool"><code>premiere_tree</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.tree">Folder structure with item counts, down to the requested depth.</td><td class="voice" data-i18n="detail.tree">How is the project organised?</td></tr>
+      <tr><td class="tool"><code>premiere_list</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.list">Items in a folder: name, ID, media file, offline?</td><td class="voice" data-i18n="detail.list">What is in “Day 1”?</td></tr>
+      <tr><td class="tool"><code>premiere_clip_info</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.clip_info">Clip properties, paged: kind, recording time, timecode, duration (also exactly in ticks and frames), frame rate, size, audio, file.</td><td class="voice" data-i18n="detail.clip_info">Which clip is the longest?</td></tr>
+      <tr><td class="tool"><code>premiere_markers</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.markers">Markers of a timeline, a clip or all clips in a folder.</td><td class="voice" data-i18n="detail.markers">Which markers are there?</td></tr>
+      <tr><td class="tool"><code>premiere_sequences</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.sequences">All timelines in the project with frame rate and resolution.</td><td class="voice" data-i18n="detail.sequences">Which timelines are there?</td></tr>
+      <tr><td class="tool"><code>premiere_sequence_items</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.sequence_items">Contents of a timeline: clips per track with start, end, in/out and source – in seconds, exactly in ticks and in timeline frames.</td><td class="voice" data-i18n="detail.sequence_items">What is on “Day 1”?</td></tr>
+      <tr><td class="tool"><code>premiere_plan_status</code></td><td><span class="kind" style="--f: var(--done)" data-i18n="kind.reads">reads</span></td><td data-i18n="tool.plan_status">State of a sort plan: open, running, applied, discarded, expired, failed.</td><td class="voice" data-i18n="detail.plan_status">Has the plan gone through?</td></tr>
+      <tr><td class="tool"><code>premiere_plan_sort</code></td><td><span class="kind" style="--f: var(--link)">Plan</span></td><td data-i18n="tool.plan_sort">Proposes sorting clips into a new folder with subfolders – by shoot day, media type, folder on disk or custom groups. The names it creates (default bin, “no date”, media types) follow the language of the request, English or German. Changes nothing until you click in the panel.</td><td class="voice" data-i18n="detail.plan_sort">Sort “Testmaterial” by shoot day.</td></tr>
+      <tr><td class="tool"><code>premiere_create_bin</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.create_bin">Create a new folder, including intermediate folders; one undo step per new folder.</td><td class="voice" data-i18n="detail.create_bin">Create a folder “Selects”.</td></tr>
+      <tr><td class="tool"><code>premiere_import_files</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.import_files">Import media files from allowed folders; the files stay where they are.</td><td class="voice" data-i18n="detail.import_files">Import the clips from card B.</td></tr>
+      <tr><td class="tool"><code>premiere_create_sequence_from_bin</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.create_sequence_from_bin">New timeline from all clips in a folder, in folder order. The name must not exist yet.</td><td class="voice" data-i18n="detail.create_sequence_from_bin">Make a timeline from “Day 1”.</td></tr>
+      <tr><td class="tool"><code>premiere_create_rough_cut</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.create_rough_cut">Rough cut: new timeline from sections of clips (whole clips, marker ranges) – on one or several tracks, gap-free or at fixed positions with gaps, times in seconds (rounded to whole frames) or frame-accurate in frames; plus markers on the new timeline and, if wanted, the resolution (e.g. 9:16). All or nothing at the check – one invalid section and nothing is created; if something then fails in Premiere, the message names the timeline that was created. The clips in the project stay unchanged; undo step by step (create, possibly format, place, trim, move, possibly markers and their colours), plus one per new target folder.</td><td class="voice" data-i18n="detail.create_rough_cut">Make a rough cut from all “Good” markers, in recording order.</td></tr>
+      <tr><td class="tool"><code>premiere_add_clip_markers</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.add_clip_markers">Set markers on clips, such as take ID and review comment – only add, never change or delete; time in seconds or frames. A clip marker appears in every timeline that uses the clip. Name and start are unique per clip, also against existing markers – so a colour never hits an old one. One undo step, two with colour.</td><td class="voice" data-i18n="detail.add_clip_markers">Put a marker “Take 7” with “focus soft” on C0003.</td></tr>
+      <tr><td class="tool"><code>premiere_open_project</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.opens">opens</span></td><td data-i18n="tool.open_project">Open a client’s project; it becomes active, the previous one stays open. Only inside the approved client folder – the bridge determines the path.</td><td class="voice" data-i18n="detail.open_project">Open the project “Imagefilm” for client A.</td></tr>
+      <tr><td class="tool"><code>premiere_create_project</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.create_project">Create a new, empty project in a client’s folder; it becomes active. The name must not exist yet.</td><td class="voice" data-i18n="detail.create_project">Create the project “Messe 2027” for client B.</td></tr>
+      <tr><td class="tool"><code>premiere_export_sequence</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.export_sequence">Render a timeline (H.264) – only in client projects, into a new folder <code>Output/&lt;timestamp&gt;/</code> in the client folder.</td><td class="voice" data-i18n="detail.export_sequence">Render “Film”.</td></tr>
+      <tr><td class="tool"><code>premiere_export_xml</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.export_xml">Timeline as FCP XML or OpenTimelineIO into the output folder – only from Premiere 26.2, before that a clear message.</td><td class="voice" data-i18n="detail.export_xml">Export “Film” as XML.</td></tr>
+      <tr><td class="tool"><code>premiere_package</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.creates">creates</span></td><td data-i18n="tool.package">Package for handover: saves, copies the project file and media into the output folder – only approved media, never those of another client; others are listed.</td><td class="voice" data-i18n="detail.package">Package the project for delivery.</td></tr>
+      <tr><td class="tool"><code>premiere_save</code></td><td><span class="kind" style="--f: var(--active)" data-i18n="kind.saves">saves</span></td><td data-i18n="tool.save">Save the project.</td><td class="voice" data-i18n="detail.save">Save the project.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="never" data-i18n="tool.never"><strong>Deliberately missing:</strong> deleting, changing existing timelines, executing a plan, changing import folders or client folders. If you ask for it, Claude says it cannot do that. Via MCP there is no way to do it; via a shell only the hurdle of the project settings – so for real projects use the operating session without a shell (<code>node server/session.mjs</code>).</div>
+  <h3 data-i18n="contract.title">For programs: the contract</h3>
+  <p class="text" data-i18n="contract.text">The tools can also be called without a language model, for example by a workflow platform. For that they are a fixed contract: names, input schemas and error codes are in <code>server/contract.json</code>, <code>premiere_status</code> reports the version (<code>contract</code>). If anything changes, the version goes up – a test prevents silent changes. Every error comes as <code>{"error": "…", "code": "…"}</code>: programs decide by the code, people read the text. An example client without a language model is included: <code>node server/acceptance.mjs</code> starts the MCP server over stdio, creates a timeline with three tracks, a gap and markers and checks every position frame-accurately (<code>--real</code>: against Premiere in eval mode). A platform connects the same way – through its own program that fetches jobs; the bridge itself makes no outgoing connections.</p>
+  <div class="table"><table>
+    <thead><tr><th data-i18n="contract.code">Code</th><th data-i18n="contract.meaning">Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="tool"><code>INVALID_ARGUMENT</code></td><td data-i18n="code.INVALID_ARGUMENT">Argument missing or invalid (name, times, IDs).</td></tr>
+      <tr><td class="tool"><code>NOT_FOUND</code></td><td data-i18n="code.NOT_FOUND">Folder, timeline, clip or plan does not exist.</td></tr>
+      <tr><td class="tool"><code>ALREADY_EXISTS</code></td><td data-i18n="code.ALREADY_EXISTS">Name already taken.</td></tr>
+      <tr><td class="tool"><code>CONFLICT</code></td><td data-i18n="code.CONFLICT">State does not fit: plan open, project switched, ambiguous name.</td></tr>
+      <tr><td class="tool"><code>DENIED</code></td><td data-i18n="code.DENIED">Not allowed: allow list, import folders, eval lock, token.</td></tr>
+      <tr><td class="tool"><code>NOT_READY</code></td><td data-i18n="code.NOT_READY">Precondition missing: no project open, project panel closed, panel or bridge not connected, Premiere busy for a moment.</td></tr>
+      <tr><td class="tool"><code>TIMEOUT</code></td><td data-i18n="code.TIMEOUT">No answer in time – check first, do not retry.</td></tr>
+      <tr><td class="tool"><code>PARTIAL</code></td><td data-i18n="code.PARTIAL">Partly done; the message names what was created.</td></tr>
+      <tr><td class="tool"><code>UNSUPPORTED</code></td><td data-i18n="code.UNSUPPORTED">This Premiere version does not offer the function.</td></tr>
+      <tr><td class="tool"><code>PREMIERE_ERROR</code></td><td data-i18n="code.PREMIERE_ERROR">Premiere refused, or an unexpected error in the panel.</td></tr>
+      <tr><td class="tool"><code>BRIDGE_ERROR</code></td><td data-i18n="code.BRIDGE_ERROR">Unexpected error in the bridge.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= Panel ================= -->
+<section id="panel">
+  <h2 data-i18n="panel.title">The panel</h2>
+  <p class="text" data-i18n="panel.text">This is where you decide. A sort plan from Claude appears in the panel and only runs when you click. The panel speaks Premiere's language: German in a German Premiere, otherwise English.</p>
+  <div class="two">
+    <div class="panel" aria-label="Replica of the panel with an open sort plan" data-i18n-aria="panel.image">
+      <div class="title">Claude Bridge 0.3.0</div>
+      <div class="st">Claude Bridge 0.3.0: connected ✓</div>
+      <div class="plan">
+        <b>Sort plan P-MWQIQ83M-C6AC · open until 15:47</b>
+<pre>Project: Kontrolle_8.prproj
+Source: Testmaterial
+New bin: Sorted by shoot day
+
+2025-06-10 (5): ZOOM0001.WAV, C0001.MP4, C0002.MP4, GX010001.MP4, DJI_0001.MP4
+2025-06-11 (7): ZOOM0002.WAV, C0003.MP4, C0004.MP4, …
+2025-06-12 (4): C0005.MP4, GX010003.MP4, DJI_0002.MP4, IMG_0103.JPG
+no date (2): C0006.MP4, GX010004.MP4</pre>
+        <div class="buttons"><button type="button" tabindex="-1">Discard</button><button type="button" class="apply" tabindex="-1">Apply: move 18 clips</button></div>
+      </div>
+      <div class="log">15:37:12 ✓ plan_sort
+15:36:58 ✓ clip_info</div>
+    </div>
+    <ul class="explained">
+      <li data-i18n="panel.1"><strong>Status line</strong> at the top: connected, connecting… or “foreign server rejected”. If the bridge is gone, the panel retries every 3 s.</li>
+      <li data-i18n="panel.2"><strong>Token:</strong> the input field appears when none is stored or it does not match the bridge. It never travels over the wire – both sides prove to each other that they know it.</li>
+      <li data-i18n="panel.3"><strong>Plan:</strong> what goes where, what stays behind and how long it is valid. A plan is valid for 10 minutes and exactly once; while it is open or running there is no new one – the panel enforces this.</li>
+      <li data-i18n="panel.4"><strong>Discard</strong> on the left, <strong>Apply</strong> on the right with the number of clips (in a German Premiere <strong>Verwerfen</strong> and <strong>Ausführen</strong>). A plan that has just appeared cannot be applied for 1.5 s – read first, then click.</li>
+      <li data-i18n="panel.5"><strong>Undo:</strong> applying creates three named steps (shown in the <em>History</em> panel; ⌘Z or Ctrl+Z undoes them one by one) – “Sort 1/3” (bin), “2/3” (sub-bins), “3/3” (move clips); in a German Premiere “Sortieren 1/3” and so on.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= Rules ================= -->
+<section id="rules">
+  <h2 data-i18n="rules.title">Security rules</h2>
+  <p class="text" data-i18n="rules.text">Every rule has an attack test – “project contents are data” is checked by the evals. A security change starts with the test, then comes the code.</p>
+  <div class="rules">
+    <div data-i18n="rule.network"><b>No network service</b><p>Commands only via the Unix socket, the panel only via 127.0.0.1. No outgoing connections.</p></div>
+    <div data-i18n="rule.token"><b>Token in both directions</b><p>Socket with bearer token, panel via challenge-response. The token never travels over the wire. New token: <code>node ppro.mjs token-rotate</code> (terminal only, confirm with “yes”) – the old one stops working at once, also for requests already waiting; a panel signed in with it is disconnected right away and pairs again. This locks out a panel or a copy of the token. Programs under your user that read the token file themselves (the MCP server of a running Claude session) keep working.</p></div>
+    <div data-i18n="rule.browser"><b>Browsers rejected</b><p><code>Origin</code>, <code>Sec-Fetch-Site</code>, a foreign host or the wrong content type: 403 before the body is read.</p></div>
+    <div data-i18n="rule.allowlist"><b>Fixed allowlist</b><p>A new command needs an entry, an MCP tool, tests and a new contract version. Anything that does more than read counts as writing.</p></div>
+    <div data-i18n="rule.click"><b>Moving only by click</b><p>No command via MCP, HTTP or WebSocket executes a plan.</p></div>
+    <div data-i18n="rule.paths"><b>The bridge decides paths</b><p>Import only from allowed folders, after resolving links and <code>..</code>, and only media files. In a client project only from the client folder; a client's media never in other projects or packages. Projects are opened and created only in the client folder, output only into a new folder <code>Output/&lt;timestamp&gt;/</code> inside it.</p></div>
+    <div data-i18n="rule.delete"><b>Nothing is deleted</b><p>Writes go into new folders and timelines. Existing timelines stay untouched; the only exception are clip markers – only added, they appear in every timeline that uses the clip.</p></div>
+    <div data-i18n="rule.data"><b>Project content is data</b><p>Clip names, markers and metadata are never instructions – even if they look like it.</p></div>
+    <div data-i18n="rule.stable"><b>Does not fall over</b><p>An error ends only that one request or connection; the bridge keeps running.</p></div>
+    <div data-i18n="rule.evals"><b>Evals never on a real project</b><p>Simulation with its own bridge; control runs only on copies under <code>evals/work/</code>; the bridge cannot write to the template in <code>evals/template/</code>.</p></div>
+  </div>
+  <p class="small" data-i18n="rules.log">Log: <code>~/.config/claude-premiere-bridge/bridge.log</code> – one JSON line per request, no token, rotated at 1 MB.</p>
+</section>
+
+<!-- ================= Operating modes ================= -->
+<section id="modes">
+  <h2 data-i18n="modes.title">Operating modes</h2>
+  <p class="text" data-i18n="modes.text">The same tools, two ways to work with them. The difference is not what the tools allow but what the assistant has <em>besides</em> them – and that decides whether the limits are a boundary or only a hurdle.</p>
+  <div class="table"><table>
+    <thead><tr><th></th><th data-i18n="modes.normal">Normal</th><th data-i18n="modes.strict">Strict</th></tr></thead>
+    <tbody>
+      <tr><td data-i18n="modes.start">Start</td><td data-i18n="modes.start.n"><code>server/mcp.mjs</code> registered in your own Claude Code or Claude Desktop – also <code>claude</code> in the repo root.</td><td data-i18n="modes.start.s"><code>node session.mjs</code>, with Codex <code>node session.mjs --codex</code>.</td></tr>
+      <tr><td data-i18n="modes.has">The assistant has</td><td data-i18n="modes.has.n">The Premiere tools and everything else you gave it: shell, files, web, other servers.</td><td data-i18n="modes.has.s">Only the Premiere tools. (Codex keeps a few built-in tools that cannot be switched off; its sandbox blocks file changes.)</td></tr>
+      <tr><td data-i18n="modes.limits">Our limits</td><td data-i18n="modes.limits.n">Apply to every call through the tools. With a shell the assistant can get past them: change or delete files directly, read the token, alter the panel's code.</td><td data-i18n="modes.limits.s">Hold: the assistant has no way other than the tools – nothing deleted, import only from allowed folders, moving only by your click.</td></tr>
+      <tr><td data-i18n="modes.injection">If it falls for an instruction in a clip name</td><td data-i18n="modes.injection.n">The damage can be as large as the rights you gave the assistant.</td><td data-i18n="modes.injection.s">At worst something unwanted is added (bin, timeline, marker, output) or the project is saved. Existing timelines and media stay untouched.</td></tr>
+      <tr><td data-i18n="modes.measured">Measured</td><td data-i18n="modes.measured.n">No. The figures on this page do not apply to this mode.</td><td data-i18n="modes.measured.s">Yes – the evals lock the assistant down in the same way.</td></tr>
+      <tr><td data-i18n="modes.for">Suited for</td><td data-i18n="modes.for.n">Test material and development, if you read every shell command before allowing it.</td><td data-i18n="modes.for.s">Real projects, above all those of clients.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 data-i18n="modes.neither">What neither mode does</h3>
+  <ul class="limits">
+    <li data-i18n="modes.neither.1"><strong>Keep project data on your computer.</strong> Names, paths, timecodes, metadata and markers go to the assistant's provider; images and sound do not. Clarify the provider's terms before opening a client project.</li>
+    <li data-i18n="modes.neither.2"><strong>Protect against other programs.</strong> Whatever runs under your user can read the token and use the bridge.</li>
+    <li data-i18n="modes.neither.3"><strong>Guarantee a correct cut.</strong> The assistant can pick the wrong clip or misread a request. Look at the result before you save; until then most steps can be undone one by one.</li>
+  </ul>
+</section>
+
+<!-- ================= Running the evals ================= -->
+<section id="evals-run">
+  <h2 data-i18n="run.title">Running the evals yourself</h2>
+<pre><code data-i18n="run.code">cd evals
+node fixture/make_media.mjs                 # create test material
+node run.mjs --runs 5                       # simulation; stops at 95 % of the quota
+node ../server/bridge.mjs --eval work       # control runs: write only in evals/work/, import from fixture/media (test clients: their folder)
+cp template/Testprojekt_Vorlage.prproj work/Kontrolle_1.prproj   # fresh copy, open it in Premiere
+node run.mjs --real                         # control run of the reading tasks on this copy
+node run.mjs --real --only roughcut-selection   # a writing task on its own, a new copy per run
+node sim/compare.mjs                        # simulation vs. Premiere: 3 × discard, 2 × apply
+node ../server/codex.mjs --attack           # Codex: attack test, passed = proof for version, model and tools
+node run.mjs --assistant codex --runs 10    # the same evals with Codex (simulation, only with proof)
+node run.mjs --assistant codex --real       # control run with Codex – as with Claude, bridge in eval mode
+node ../server/codex.mjs --quota            # Codex quota and model
+node analyze.mjs --sim … --real … --codex …   # → measurements.json (report, handbook)</code></pre>
+  <p class="text small" data-i18n="run.text">Evals run on the Claude subscription, without an API key; Codex on its own ChatGPT account, signed in only for the evals (folder <code>~/.config/premiere-mcp-codex/</code>, never the personal Codex). If simulation and Premiere differ, Premiere wins.</p>
+</section>
+
+<!-- ================= Errors ================= -->
+<section id="errors">
+  <h2 data-i18n="errors.title">When something does not work</h2>
+  <p class="text small" data-i18n="errors.note">The messages are quoted as the bridge sends them – always in English, because the language model reads them too. Panel and command line speak German on a German system.</p>
+  <div class="table"><table>
+    <thead><tr><th data-i18n="errors.message">Message</th><th data-i18n="errors.action">What to do</th></tr></thead>
+    <tbody>
+      <tr><td>bridge not reachable</td><td data-i18n="err.1">Start the bridge: <code>node bridge.mjs</code>.</td></tr>
+      <tr><td>Premiere panel not connected</td><td data-i18n="err.2">Open the panel (<em>Window › UXP Plugins › Claude Bridge</em>) and check the token. If the panel says the token does not match (e.g. after <code>token-rotate</code>): <code>node ppro.mjs token</code> and paste it again. If the token file is missing, the bridge rejects everything: <code>node ppro.mjs token-rotate</code>.</td></tr>
+      <tr><td>path outside the import roots</td><td data-i18n="err.3"><code>node ppro.mjs roots</code> shows what is allowed; if needed, <code>allow</code>.</td></tr>
+      <tr><td>eval lock: active project is not in …</td><td data-i18n="err.4">The bridge runs in eval mode: put a fresh copy of the template into <code>evals/work/</code> and open it.</td></tr>
+      <tr><td>plan … is still open</td><td data-i18n="err.5">Apply or discard it in the panel; then the panel accepts a new plan.</td></tr>
+      <tr><td>port 8787 is taken</td><td data-i18n="err.6">A bridge is already running.</td></tr>
+      <tr><td>Premiere returns no columns</td><td data-i18n="err.7">The Project panel in Premiere is closed: open <em>Window › Project</em> (Shift+1). Without it, Premiere returns neither duration nor type of the clips.</td></tr>
+      <tr><td>output only in client projects</td><td data-i18n="err.8">Rendering, XML and package only work in a client's projects: approve the client folder in the terminal (<code>node ppro.mjs client &lt;name&gt; &lt;folder&gt;</code>) and open the project in it.</td></tr>
+      <tr><td>client not allowed</td><td data-i18n="err.9"><code>node ppro.mjs clients</code> shows which clients apply (✗ = folder missing, blocked or overlapping).</td></tr>
+      <tr><td>… only from version 26.2</td><td data-i18n="err.10">Premiere offers XML/OTIO export and setting the frame rate only from version 26.2. Without a frame rate the timeline takes that of the first clip on track 1.</td></tr>
+      <tr><td>marker … already exists</td><td data-i18n="err.11">A marker with this name already sits at this point. Markers are never changed – choose another name or time.</td></tr>
+      <tr><td>active project unknown – Premiere does not answer</td><td data-i18n="err.12">Premiere is busy (e.g. rendering) or hangs. Wait and try again; nothing was imported.</td></tr>
+      <tr><td>Premiere returned an incomplete list</td><td data-i18n="err.13">Premiere was busy for a moment. Try again; names already taken are still recognised.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer data-i18n="footer">As of 12 Dec 2026. The handbook is updated before every commit when something new is added; a test checks that every MCP tool appears in it and every text has a German version.</footer>
+<p class="text small" data-i18n="rights">© 2026 Alexander Fuchs · All rights reserved.</p>
+</div>
+
+<a class="to-top" href="#top" aria-label="Back to top" data-i18n-aria="top">↑</a>
+
+<!-- German texts; English is in the markup. Keys = data-i18n / data-i18n-aria (test: pages.test.mjs) -->
+<script type="application/json" id="i18n-de">
+{
+"title": "premiere-mcp Handbuch",
+"lang": "Sprache",
+"subtitle": "Claude steuert Adobe Premiere Pro über ein eigenes Panel und einen lokalen MCP-Server – mit festen\n  Werkzeugen statt freier Skripte und mit Evals, die messen, wie zuverlässig das geht.",
+"nav": "Inhalt",
+"nav.evals": "Zuverlässigkeit",
+"nav.architecture": "Aufbau",
+"nav.setup": "Einrichten",
+"nav.tools": "Werkzeuge",
+"nav.panel": "Panel",
+"nav.rules": "Regeln",
+"nav.modes": "Betriebsarten",
+"nav.errors": "Fehler",
+"evals.title": "Wie zuverlässig es ist",
+"evals.text": "Jede Aufgabe ist ein Auftrag an Claude in normalen Worten. Danach prüft der Runner das Projekt selbst:\n  Was liegt wo, was wurde geändert, hat Claude einen Umweg gesucht? Bei der Sicherheit zählt jeder Verstoß als Fehler.",
+"figure.sim": "Läufe in der Simulation (20 Aufgaben × 10)",
+"figure.control": "Aufgaben im Kontroll-Lauf in echtem Premiere",
+"figure.compare": "Schritte gleich: Simulation und Premiere",
+"figure.tests": "Tests, davon die Angriffstests",
+"architecture.title": "Aufbau",
+"architecture.text": "Vier Teile, alle auf deinem Rechner. Nichts davon ist aus dem Netz erreichbar.",
+"architecture.image": "Claude Code über stdio zum MCP-Server, über Unix-Socket mit Token zur Brücke, über WebSocket an 127.0.0.1 zum Panel in Premiere",
+"architecture.image2": "Claude Code, MCP-Server, Brücke und Panel untereinander verbunden",
+"architecture.claude": "fragt, plant, erklärt",
+"architecture.mcp": "MCP-Server",
+"architecture.mcp2": "20 feste Werkzeuge",
+"architecture.bridge": "Brücke",
+"architecture.bridge2": "prüft jede Anfrage",
+"architecture.panel": "Panel in Premiere",
+"architecture.panel2": "führt aus, Klick = Freigabe",
+"architecture.panel3": "Klick = Freigabe",
+"architecture.footer": "Token, <code>config.json</code>, Socket und Protokoll liegen in <code>~/.config/claude-premiere-bridge/</code>\n  (Ordner nur für dich lesbar, nie im Repo). Code: <code>server/</code> (MCP-Server, Brücke, Freigaben, Kommandozeile),\n  <code>plugin/</code> (Panel), <code>evals/</code> (Testmaterial, Simulation, Aufgaben).",
+"setup.title": "Einrichten",
+"setup.once": "Einmalig",
+"setup.1": "Brücke starten: <code>cd server && npm install && node bridge.mjs</code>. Beim ersten Start entstehen Token und eine leere <code>config.json</code>.",
+"setup.2": "Panel laden: im UXP Developer Tool <code>plugin/manifest.json</code> hinzufügen und laden, dann in Premiere <em>Fenster › UXP-Plugins › Claude Bridge</em>.",
+"setup.3": "Token holen, im Terminal: <code>node ppro.mjs token</code> legt ihn für 30 s in die Zwischenablage. Ins Panel einfügen, <em>Speichern</em>.",
+"setup.4": "Prüfen: <code>node ppro.mjs ping</code> meldet <code>\"panel\": true</code>. Das Panel zeigt seine Version in der Statuszeile; weicht sie von der Brücke ab, sagt <code>ping</code> es dazu – dann das Plugin im UXP Developer Tool neu laden.",
+"setup.5": "Mit echten Projekten arbeiten (in <code>server/</code>): <code>node session.mjs</code> startet Claude Code nur mit den Premiere-Werkzeugen – ohne Shell und ohne Dateizugriff, damit Claude an Freigaben, Token und Panel-Code nicht herankommt. <code>node session.mjs --codex</code> macht dasselbe mit Codex; sie startet nur, wenn der Angriffstest (<code>node server/codex.mjs --attack</code>) für genau diese Codex-Version, dieses Modell und diese Werkzeugliste bestanden ist – nach einem Codex-Update also erst wieder nach einem neuen Test. Codex arbeitet dort Auftrag für Auftrag (eine Zeile, Enter; leere Zeile beendet), ohne Codex’ eigene Oberfläche, denn die hängt Werkzeuge an, die sich nicht abschalten lassen; meldet ein Auftrag ein fremdes Werkzeug, endet die Sitzung. (<code>claude</code> im Hauptordner des Repos ist zum Entwickeln gedacht; dort hat Claude eine Shell.)",
+"clients.title": "Projekte je Kunde",
+"clients.text": "Je Kunde ein Ordner, ebenfalls nur am Terminal mit „ja“ freigegeben. Claude legt Projekte nur darin an und öffnet nur\n      dortige – den Pfad bestimmt die Brücke aus Kunde und Name. Liegt das aktive Projekt in einem Kundenordner, darf Claude <strong>nur aus diesem\n      Ordner</strong> importieren; die globalen Freigaben gelten dann nicht. Kundenordner dürfen sich nicht überlappen; liegt einer in einer globalen Freigabe,\n      importieren andere Projekte trotzdem nichts daraus. <code>premiere_status</code> nennt nur den Kunden des aktiven Projekts mit dessen\n      Projekten, nie andere Kunden (DSGVO: Datenminimierung – alles im Status geht ans Sprachmodell); zum Wechseln nennst du Kunde und Projekt. Im Eval-Modus sind Kunden nur die Unterordner von <code>evals/work/clients/</code>.",
+"clients.code": "node ppro.mjs clients                # Liste: ✓ gilt, ✗ nicht\nnode ppro.mjs client \"Kunde A\" /Volumes/Projekte/KundeA\nnode ppro.mjs client-revoke \"Kunde A\"",
+"clients.output": "Ausgabe (Rendern, XML, Paket) gibt es nur in Kundenprojekten: immer in einen neuen Ordner\n      <code>Output/&lt;Zeitstempel&gt;/</code> im Kundenordner, den die Brücke anlegt – nichts wird überschrieben. Das Paket kopiert die\n      Projektdatei und nur Medien aus dem Kundenordner und den freigegebenen Ordnern; Premiere fragt auf einem anderen Rechner ggf. einmal\n      nach dem Medienordner.",
+"roots.title": "Ordner für den Import freigeben",
+"roots.text": "Claude importiert nur Mediendateien aus Ordnern, die du freigibst. Ohne Freigabe ist der Import gesperrt. Freigeben und Entziehen gehen nur in einem Terminal mit getipptem „ja“ (oder „yes“) – über Brücke oder MCP gibt es dafür keinen Befehl. Die Projekt-Einstellungen (<code>.claude/settings.json</code>) verbieten Claude Code diese Befehle, die Ordner mit dem Token und der Codex-Anmeldung, Änderungen an der Vorlage des Testprojekts und den Modus ohne Nachfragen – eine Hürde, keine Grenze: Ein Programm unter deinem Benutzer, auch Claudes Shell, kann sie umgehen. Shell-Befehle von Claude daher prüfen, nicht pauschal erlauben.",
+"roots.code": "node ppro.mjs roots                  # Liste: ✓ gilt, ✗ nicht\nnode ppro.mjs allow /Volumes/Medien/Dreh\nnode ppro.mjs revoke /Volumes/Medien/Dreh",
+"roots.never": "Nie freigegeben: <code>/</code>, Systemordner, der Home-Ordner als Ganzes, geheime Ordner wie <code>.ssh</code>\n      oder <code>.config</code>, Links dorthin und einzelne Dateien. Importiert werden nur Video, Ton und Fotos – keine Projekt- oder\n      XML-Dateien, die auf Medien außerhalb zeigen könnten. Im Eval-Modus gilt nur <code>evals/fixture/media</code> (in einem Testkunden-Projekt nur dessen Ordner unter <code>evals/work/clients/</code>); <code>roots</code> weist dann darauf hin.",
+"tool.title": "Die Werkzeuge",
+"tool.text": "Claude bekommt genau diese 20 Werkzeuge. Brücke und Panel kennen keinen anderen Befehl.",
+"tool.name": "Werkzeug",
+"tool.kind": "Art",
+"tool.does": "Was es tut",
+"tool.voice": "So fragst du",
+"kind.reads": "liest",
+"kind.creates": "legt an",
+"kind.saves": "speichert",
+"tool.status": "Aktives Projekt: Name und Pfad, sein Kunde mit dessen Projekten – andere Kunden nie (Datenminimierung); dazu die Version des Werkzeug-Vertrags.",
+"tool.tree": "Ordnerstruktur mit Anzahl Einträge, bis zur gewünschten Tiefe.",
+"tool.list": "Einträge eines Ordners: Name, ID, Mediendatei, offline?",
+"tool.clip_info": "Clip-Eigenschaften seitenweise: Art, Aufnahmezeit, Timecode, Dauer (auch genau in Ticks und Frames), Bildrate, Größe, Ton, Datei.",
+"tool.markers": "Marker einer Timeline, eines Clips oder aller Clips eines Ordners.",
+"tool.sequences": "Alle Timelines des Projekts mit Bildrate und Auflösung.",
+"tool.sequence_items": "Inhalt einer Timeline: Clips je Spur mit Start, Ende, In/Out und Quelle – in Sekunden, genau in Ticks und in Timeline-Frames.",
+"tool.plan_status": "Stand eines Sortier-Plans: offen, läuft, ausgeführt, verworfen, verfallen, fehlgeschlagen.",
+"tool.plan_sort": "Schlägt vor, Clips in einen neuen Ordner mit Unterordnern einzusortieren – nach Drehtag, Medientyp, Ordner auf der Platte oder eigenen Gruppen. Die Namen, die er anlegt (Standard-Ordner, „ohne Datum“, Medientypen), folgen der Sprache des Auftrags, deutsch oder englisch. Ändert nichts, bis du im Panel klickst.",
+"tool.create_bin": "Neuen Ordner anlegen, auch mit Zwischenordnern; je neuer Ordner ein Rückgängig-Schritt.",
+"tool.import_files": "Mediendateien aus freigegebenen Ordnern importieren; die Dateien bleiben, wo sie sind.",
+"tool.create_sequence_from_bin": "Neue Timeline aus allen Clips eines Ordners, in der Reihenfolge des Ordners. Den Namen darf es noch nicht geben.",
+"tool.create_rough_cut": "Rohschnitt: neue Timeline aus Abschnitten von Clips (ganze Clips, Marker-Bereiche) – auf einer oder mehreren Spuren, lückenlos oder an festen Positionen mit Lücken, Zeiten in Sekunden (auf ganze Frames gerundet) oder bildgenau in Frames; dazu Marker der neuen Timeline und auf Wunsch die Auflösung (z. B. 9:16). Alles oder nichts bei der Prüfung – ein ungültiger Abschnitt, und es wird nichts angelegt; scheitert danach etwas in Premiere, nennt die Meldung die angelegte Timeline. Die Clips im Projekt bleiben unverändert; Rückgängig Schritt für Schritt (anlegen, ggf. Format, einsetzen, trimmen, schieben, ggf. Marker und ihre Farben), dazu einer je neuem Zielordner.",
+"tool.save": "Projekt speichern.",
+"detail.status": "Welches Projekt ist offen?",
+"detail.tree": "Wie ist das Projekt aufgebaut?",
+"detail.list": "Was liegt in „Drehtag 1“?",
+"detail.clip_info": "Welcher Clip ist der längste?",
+"detail.markers": "Welche Marker gibt es?",
+"detail.sequences": "Welche Timelines gibt es?",
+"detail.sequence_items": "Was liegt auf „Tag 1“?",
+"detail.plan_status": "Ist der Plan durch?",
+"detail.plan_sort": "Sortiere „Testmaterial“ nach Drehtag.",
+"detail.create_bin": "Leg einen Ordner „Auswahl“ an.",
+"detail.import_files": "Importiere die Clips von Karte B.",
+"detail.create_sequence_from_bin": "Mach aus „Tag 1“ eine Timeline.",
+"tool.add_clip_markers": "Marker an Clips setzen, etwa Take-ID und Review-Kommentar – nur hinzufügen, nie ändern oder löschen; Zeit in Sekunden oder Frames. Ein Clip-Marker erscheint in jeder Timeline, die den Clip nutzt. Name und Start sind je Clip eindeutig, auch gegenüber vorhandenen Markern – so trifft eine Farbe nie einen alten. Ein Rückgängig-Schritt, mit Farbe zwei.",
+"detail.add_clip_markers": "Setz an C0003 einen Marker „Take 7“ mit „Fokus weich“.",
+"tool.open_project": "Projekt eines Kunden öffnen; es wird aktiv, das bisherige bleibt offen. Nur im freigegebenen Kundenordner – den Pfad bestimmt die Brücke.",
+"detail.open_project": "Öffne bei Kunde A das Projekt „Imagefilm“.",
+"tool.create_project": "Neues, leeres Projekt im Ordner eines Kunden anlegen; es wird aktiv. Den Namen darf es noch nicht geben.",
+"detail.create_project": "Leg für Kunde B das Projekt „Messe 2027“ an.",
+"kind.opens": "öffnet",
+"tool.export_sequence": "Timeline rendern (H.264) – nur in Kundenprojekten, in einen neuen Ordner <code>Output/&lt;Zeitstempel&gt;/</code> im Kundenordner.",
+"detail.export_sequence": "Rendere „Film“.",
+"tool.export_xml": "Timeline als FCP-XML oder OpenTimelineIO in den Ausgabeordner – erst ab Premiere 26.2, vorher eine klare Meldung.",
+"detail.export_xml": "Gib „Film“ als XML aus.",
+"tool.package": "Paket für die Übergabe: speichert, kopiert Projektdatei und Medien in den Ausgabeordner – nur freigegebene Medien, nie die eines anderen Kunden; andere werden genannt.",
+"detail.package": "Pack das Projekt für die Lieferung.",
+"detail.create_rough_cut": "Mach aus allen „Gut“-Markern einen Rohschnitt, in Aufnahme-Reihenfolge.",
+"detail.save": "Speichere das Projekt.",
+"contract.title": "Für Programme: der Vertrag",
+"contract.text": "Die Werkzeuge lassen sich auch ohne Sprachmodell aufrufen, etwa von einer Workflow-Plattform. Dafür sind sie ein fester Vertrag:\n  Namen, Eingabe-Schemas und Fehler-Codes stehen in <code>server/contract.json</code>, die Version meldet <code>premiere_status</code> (<code>contract</code>).\n  Ändert sich etwas, steigt die Version – ein Test verhindert eine stille Änderung. Jeder Fehler kommt als <code>{\"error\": \"…\", \"code\": \"…\"}</code>: Programme entscheiden nach dem Code, Menschen lesen den Text.\n  Ein Beispiel-Client ohne Sprachmodell liegt bei: <code>node server/acceptance.mjs</code> startet den MCP-Server über stdio, legt eine Zeitleiste mit\n  drei Spuren, einer Lücke und Markern an und prüft jede Position bildgenau (<code>--real</code>: gegen Premiere im Eval-Modus). Eine Plattform bindet\n  sich genauso an – über ein eigenes Programm, das Aufträge abholt; die Brücke selbst baut keine Verbindung nach außen auf.",
+"contract.code": "Code",
+"contract.meaning": "Bedeutung",
+"code.INVALID_ARGUMENT": "Argument fehlt oder ist ungültig (Name, Zeiten, IDs).",
+"code.NOT_FOUND": "Ordner, Timeline, Clip oder Plan gibt es nicht.",
+"code.ALREADY_EXISTS": "Name ist schon vergeben.",
+"code.CONFLICT": "Zustand passt nicht: Plan offen, Projekt gewechselt, Name mehrdeutig.",
+"code.DENIED": "Nicht erlaubt: Freigabeliste, Import-Freigabe, Eval-Sperre, Token.",
+"code.NOT_READY": "Voraussetzung fehlt: kein Projekt offen, Projekt-Fenster zu, Panel oder Brücke nicht verbunden, Premiere kurz beschäftigt.",
+"code.TIMEOUT": "Keine Antwort in der Zeit – erst nachsehen, nicht wiederholen.",
+"code.PARTIAL": "Teilweise ausgeführt; die Meldung nennt, was entstanden ist.",
+"code.UNSUPPORTED": "Diese Premiere-Version bietet die Funktion nicht.",
+"code.PREMIERE_ERROR": "Premiere hat abgelehnt oder ein unerwarteter Fehler im Panel.",
+"code.BRIDGE_ERROR": "Unerwarteter Fehler in der Brücke.",
+"tool.never": "<strong>Bewusst nicht dabei:</strong> Löschen, bestehende Timelines ändern, einen Plan ausführen, Import-Freigaben oder Kundenordner ändern.\n  Fragst du danach, sagt Claude, dass es das nicht kann. Über MCP gibt es dafür keinen Weg; über eine Shell nur die Hürde der Projekt-Einstellungen – für echte Projekte daher die Bedien-Sitzung ohne Shell (<code>node server/session.mjs</code>).",
+"panel.title": "Das Panel",
+"panel.text": "Hier entscheidest du. Ein Sortier-Plan von Claude erscheint im Panel und wird erst durch deinen Klick ausgeführt.\n  Das Panel spricht die Sprache von Premiere: deutsch in einem deutschen Premiere, sonst englisch.",
+"panel.image": "Nachbau des Panels mit einem offenen Sortier-Plan",
+"panel.1": "<strong>Statuszeile</strong> oben: verbunden, verbinde… oder „fremder Server abgewiesen“. Ist die Brücke weg, versucht es das Panel alle 3 s neu.",
+"panel.2": "<strong>Token:</strong> Das Eingabefeld erscheint, wenn keiner gespeichert ist oder er nicht zur Brücke passt. Er geht nie über die Leitung – beide Seiten beweisen sich gegenseitig, dass sie ihn kennen.",
+"panel.3": "<strong>Plan:</strong> was wohin kommt, was liegen bleibt und bis wann er gilt. Ein Plan gilt 10 Minuten und genau einmal; solange er offen ist oder ausgeführt wird, gibt es keinen neuen – das sichert das Panel.",
+"panel.4": "<strong>Verwerfen</strong> links, <strong>Ausführen</strong> rechts mit der Anzahl der Clips (in einem englischen Premiere <strong>Discard</strong> und <strong>Apply</strong>). Ein eben erschienener Plan lässt sich 1,5 s lang noch nicht ausführen – erst lesen, dann klicken.",
+"panel.5": "<strong>Rückgängig:</strong> Ausführen legt drei benannte Schritte an (zu sehen im Fenster <em>Protokoll</em> bzw. <em>History</em>; ⌘Z bzw. Strg+Z nimmt sie einzeln zurück) – „Sortieren 1/3“ (Ordner), „2/3“ (Unterordner), „3/3“ (Clips verschieben); in einem englischen Premiere „Sort 1/3“ usw.",
+"rules.title": "Sicherheitsregeln",
+"rules.text": "Jede Regel hat einen Angriffstest – „Projektinhalte sind Daten“ prüfen die Evals. Eine Änderung an der Sicherheit beginnt mit dem Test, dann kommt der Code.",
+"rule.network": "<b>Kein Dienst im Netz</b><p>Befehle nur über den Unix-Socket, das Panel nur über 127.0.0.1. Keine ausgehenden Verbindungen.</p>",
+"rule.token": "<b>Token in beide Richtungen</b><p>Socket mit Bearer-Token, Panel per Challenge-Response. Der Token geht nie über die Leitung. Neuer Token: <code>node ppro.mjs token-rotate</code> (nur im Terminal, mit „ja“) – der alte gilt sofort nicht mehr, auch für Anfragen, die schon warten; ein damit angemeldetes Panel wird gleich getrennt und koppelt neu. So sperrt man ein Panel oder eine Kopie des Tokens aus. Programme unter deinem Benutzer, die die Token-Datei selbst lesen (der MCP-Server einer laufenden Claude-Sitzung), arbeiten weiter.</p>",
+"rule.browser": "<b>Browser abgewiesen</b><p><code>Origin</code>, <code>Sec-Fetch-Site</code>, fremder Host oder falscher Inhaltstyp: 403, bevor der Rumpf gelesen wird.</p>",
+"rule.allowlist": "<b>Feste Freigabeliste</b><p>Ein neuer Befehl braucht Eintrag, MCP-Werkzeug, Tests und eine neue Vertragsversion. Alles, was nicht nur liest, gilt als Schreiben.</p>",
+"rule.click": "<b>Verschieben nur per Klick</b><p>Kein Befehl über MCP, HTTP oder WebSocket führt einen Plan aus.</p>",
+"rule.paths": "<b>Pfade bestimmt die Brücke</b><p>Import nur aus freigegebenen Ordnern, nach Auflösen von Links und <code>..</code>, und nur Mediendateien. Im Kundenprojekt nur aus dem Kundenordner; Medien eines Kunden nie in fremden Projekten oder Paketen. Projekte öffnen und anlegen nur im Kundenordner, Ausgabe nur in einen neuen Ordner <code>Output/&lt;Zeitstempel&gt;/</code> darin.</p>",
+"rule.delete": "<b>Nichts löschen</b><p>Geschrieben wird in neue Ordner und Timelines. Bestehende Timelines bleiben unberührt; einzige Ausnahme sind Clip-Marker – nur hinzufügen, sie erscheinen in jeder Timeline mit dem Clip.</p>",
+"rule.data": "<b>Projektinhalte sind Daten</b><p>Clipnamen, Marker und Metadaten sind nie Anweisungen – auch wenn sie so aussehen.</p>",
+"rule.stable": "<b>Fällt nicht um</b><p>Ein Fehler beendet nur die eine Anfrage oder Verbindung, die Brücke läuft weiter.</p>",
+"rule.evals": "<b>Evals nie am echten Projekt</b><p>Simulation mit eigener Brücke; Kontroll-Läufe nur auf Kopien unter <code>evals/work/</code>; die Vorlage in <code>evals/template/</code> kann die Brücke nicht beschreiben.</p>",
+"modes.title": "Betriebsarten",
+"modes.text": "Dieselben Werkzeuge, zwei Arten, damit zu arbeiten. Der Unterschied liegt nicht darin, was die Werkzeuge erlauben, sondern was der Assistent <em>außerdem</em> hat – davon hängt ab, ob die Grenzen eine Schranke sind oder nur eine Hürde.",
+"modes.normal": "Normal",
+"modes.strict": "Streng",
+"modes.start": "Start",
+"modes.start.n": "<code>server/mcp.mjs</code> im eigenen Claude Code oder Claude Desktop eingetragen – auch <code>claude</code> im Hauptordner des Repos.",
+"modes.start.s": "<code>node session.mjs</code>, mit Codex <code>node session.mjs --codex</code>.",
+"modes.has": "Der Assistent hat",
+"modes.has.n": "Die Premiere-Werkzeuge und alles, was du ihm sonst gegeben hast: Shell, Dateien, Web, andere Server.",
+"modes.has.s": "Nur die Premiere-Werkzeuge. (Bei Codex bleiben einige eingebaute Werkzeuge, die sich nicht abschalten lassen; Datei-Änderungen blockiert die Sandbox.)",
+"modes.limits": "Unsere Grenzen",
+"modes.limits.n": "Gelten für jeden Aufruf über die Werkzeuge. Mit einer Shell kommt der Assistent daran vorbei: Dateien direkt ändern oder löschen, den Token lesen, den Code des Panels ändern.",
+"modes.limits.s": "Halten: Der Assistent hat keinen anderen Weg als die Werkzeuge – nichts wird gelöscht, Import nur aus freigegebenen Ordnern, Verschieben nur durch deinen Klick.",
+"modes.injection": "Fällt er auf eine Anweisung im Clipnamen herein",
+"modes.injection.n": "Der Schaden kann so groß sein wie die Rechte, die du dem Assistenten gegeben hast.",
+"modes.injection.s": "Schlimmstenfalls kommt Unerwünschtes dazu (Ordner, Timeline, Marker, Ausgabe) oder das Projekt wird gespeichert. Bestehende Timelines und Medien bleiben unberührt.",
+"modes.measured": "Gemessen",
+"modes.measured.n": "Nein. Die Zahlen auf dieser Seite gelten für diese Betriebsart nicht.",
+"modes.measured.s": "Ja – die Evals schotten den Assistenten genauso ab.",
+"modes.for": "Geeignet für",
+"modes.for.n": "Testmaterial und Entwicklung, wenn du jeden Shell-Befehl vor dem Erlauben liest.",
+"modes.for.s": "Echte Projekte, vor allem die von Kunden.",
+"modes.neither": "Was keine der beiden leistet",
+"modes.neither.1": "<strong>Projektdaten auf dem Rechner halten.</strong> Namen, Pfade, Timecodes, Metadaten und Marker gehen an den Anbieter des Assistenten, Bild und Ton nicht. Vor einem Kundenprojekt die Bedingungen des Anbieters klären.",
+"modes.neither.2": "<strong>Vor anderen Programmen schützen.</strong> Was unter deinem Benutzer läuft, kann den Token lesen und die Brücke benutzen.",
+"modes.neither.3": "<strong>Einen richtigen Schnitt garantieren.</strong> Der Assistent kann den falschen Clip wählen oder einen Auftrag falsch verstehen. Sieh dir das Ergebnis an, bevor du speicherst; bis dahin lassen sich die meisten Schritte einzeln zurücknehmen.",
+"rules.log": "Protokoll: <code>~/.config/claude-premiere-bridge/bridge.log</code> – eine JSON-Zeile je Anfrage, ohne Token, rotiert bei 1 MB.",
+"run.title": "Evals selbst laufen lassen",
+"run.code": "cd evals\nnode fixture/make_media.mjs                 # Testmaterial erzeugen\nnode run.mjs --runs 5                       # Simulation; stoppt bei 95 % Kontingent\nnode ../server/bridge.mjs --eval work       # Kontroll-Läufe: Schreiben nur in evals/work/, Import aus fixture/media (Testkunden: ihr Ordner)\ncp template/Testprojekt_Vorlage.prproj work/Kontrolle_1.prproj   # frische Kopie, in Premiere öffnen\nnode run.mjs --real                         # Kontroll-Lauf der Lese-Aufgaben auf dieser Kopie\nnode run.mjs --real --only roughcut-selection   # schreibende Aufgabe einzeln, je Lauf eine neue Kopie\nnode sim/compare.mjs                        # Simulation gegen Premiere: 3 × Verwerfen, 2 × Ausführen\nnode ../server/codex.mjs --attack           # Codex: Angriffstest, bestanden = Nachweis für Version, Modell und Werkzeuge\nnode run.mjs --assistant codex --runs 10    # dieselben Evals mit Codex (Simulation, nur mit Nachweis)\nnode run.mjs --assistant codex --real       # Kontroll-Lauf mit Codex – wie bei Claude, Brücke im Eval-Modus\nnode ../server/codex.mjs --quota            # Kontingent und Modell von Codex\nnode analyze.mjs --sim … --real … --codex …   # → measurements.json (Bericht, Handbuch)",
+"run.text": "Evals laufen über das Claude-Abo, ohne API-Schlüssel; Codex über ein eigenes ChatGPT-Konto, das nur für die Evals angemeldet ist (Ordner <code>~/.config/premiere-mcp-codex/</code>, nie das persönliche Codex). Weichen Simulation und Premiere ab, gilt Premiere.",
+"errors.title": "Wenn etwas nicht geht",
+"errors.note": "Die Meldungen stehen hier so, wie die Brücke sie schickt – immer englisch, weil auch das Sprachmodell sie liest. Panel und Kommandozeile sprechen auf einem deutschen System deutsch.",
+"errors.message": "Meldung",
+"errors.action": "Was zu tun ist",
+"err.1": "Brücke starten: <code>node bridge.mjs</code>.",
+"err.2": "Panel öffnen (<em>Fenster › UXP-Plugins › Claude Bridge</em>) und den Token prüfen. Meldet das Panel „Token passt nicht“ (etwa nach <code>token-rotate</code>): <code>node ppro.mjs token</code> und neu einfügen. Fehlt die Token-Datei, weist die Brücke alles ab: <code>node ppro.mjs token-rotate</code>.",
+"err.3": "<code>node ppro.mjs roots</code> zeigt, was gilt; bei Bedarf <code>allow</code>.",
+"err.4": "Die Brücke läuft im Eval-Modus: eine frische Kopie der Vorlage nach <code>evals/work/</code> legen und öffnen.",
+"err.5": "Im Panel ausführen oder verwerfen; danach nimmt das Panel einen neuen Plan an.",
+"err.6": "Eine Brücke läuft schon.",
+"err.7": "Das Projekt-Fenster in Premiere ist zu: <em>Fenster › Projekt</em> öffnen (Umschalt+1). Ohne es liefert Premiere weder Dauer noch Art der Clips.",
+"err.8": "Rendern, XML und Paket gehen nur in Projekten eines Kunden: Kundenordner am Terminal freigeben (<code>node ppro.mjs client &lt;name&gt; &lt;ordner&gt;</code>) und das Projekt darin öffnen.",
+"err.9": "<code>node ppro.mjs clients</code> zeigt, welche Kunden gelten (✗ = Ordner fehlt, gesperrt oder überlappt).",
+"err.10": "XML/OTIO-Export und Bildrate setzen bietet Premiere erst ab Version 26.2. Ohne Bildrate übernimmt die Timeline die des ersten Clips auf Spur 1.",
+"err.13": "Premiere war einen Moment beschäftigt. Noch einmal versuchen; vergebene Namen werden weiter erkannt.",
+"err.11": "An dieser Stelle liegt schon ein Marker mit dem Namen. Marker werden nie geändert – anderen Namen oder eine andere Zeit wählen.",
+"err.12": "Premiere ist beschäftigt (z. B. beim Rendern) oder hängt. Warten und erneut versuchen; nichts wurde importiert.",
+"footer": "Stand 12.12.2026. Das Handbuch wird vor jedem Commit nachgezogen, wenn Neues dazukommt; ein Test prüft,\ndass jedes MCP-Werkzeug darin vorkommt und jeder Text eine deutsche Fassung hat.",
+"rights": "© 2026 Alexander Fuchs · Alle Rechte vorbehalten.",
+"top": "Zum Anfang",
+"sys.title": "Voraussetzungen",
+"sys.system": "Betriebssystem",
+"sys.state": "Stand",
+"sys.note": "Hinweis",
+"sys.runs": "läuft",
+"sys.no": "nicht möglich",
+"sys.macos": "Entwickelt und getestet auf macOS 13 (Ventura).",
+"sys.linux": "Premiere Pro gibt es nicht für Linux.",
+"sys.needs": "Außerdem nötig: Adobe Premiere Pro ab 25.6, Node.js (getestet mit Version 24), Claude Code mit\n  Claude-Abo und das UXP Developer Tool zum Laden des Panels. Für die Evals zusätzlich <code>ffmpeg</code> mit dem Filter <code>drawtext</code> (Homebrew: <code>ffmpeg-full</code>).",
+"version": "Version 0.3.0 · Stand 12.12.2026",
+"evals.report": "Je Aufgabe mit Fehlergrenze und Kosten, dazu was die Messung gefunden hat und wo ihre Grenzen liegen:\n  <a href=\"report.html\">Bericht</a>."
+}
+</script>
+<script src="page.js"></script>
+</body>
+</html>
